@@ -1,10 +1,25 @@
 # VergeDocs PII & Legacy Document Compliance Gate
 
-**Zero-egress, zero-dependency GitHub Action** that inspects legacy binary documents, spreadsheets, emails, tax filings, and project schedules in memory—blocking unmasked PII, HIPAA PHI, IRS 1099 TINs, payment cards, and malformed/malicious archives before they merge.
+**Zero-egress, zero-dependency GitHub Action** that scans legacy binary documents, spreadsheets, emails, tax filings, and project schedules in memory—blocking unmasked PII, HIPAA PHI, IRS 1099 TINs, payment cards, and malformed/malicious archives before they merge.
 
-- **100% Offline & Zero Telemetry:** Pure Python 3.10+ stdlib engine. No `pip install`, no Docker image pull, no outbound network calls, and zero telemetry.
+> **Why teams pair VergeDocs with code secret scanners:** Tools like Gitleaks and TruffleHog inspect source code and text patterns, leaving blind spots in committed `.xlsx`, `.ods`, `.msg`, `.eml`, `.pst`, `.mpp`, `.xer`, `.vsdx`, `.pub`, `.mdb`, `.wpd`, and IRS FIRE `1099` files. VergeDocs unpacks and scans 20+ binary and structured formats in RAM with **zero Docker pulls**, **zero `pip install`**, **zero outbound API calls**, and **redacted SARIF 2.1.0** (`[TYPE_REDACTED]`) so raw SSNs and card numbers never leak into CI logs.
+
+- **100% Offline & Zero Telemetry:** Pure Python 3.10+ stdlib engine. No `pip install`, no Docker image pull, no outbound network calls, no organization license key gates, and zero telemetry.
+- **20+ Native Binary & Legacy Parsers:** Catches SSNs, EINs, TINs, HIPAA MRNs/DOBs, and payment cards buried inside `.xer`, `.mpp`, `.vsdx`, `.msg`, `.pst`, `.eml`, `.mbox`, `.pub`, `.mdb`, `.accdb`, `.ods`, `.odt`, `.odp`, `.xlsx`, `.docx`, `.rtf`, `.xps`, `.wpd`, and IRS Pub. 1220 `1099` files—where code-only regex scanners fail or require heavy `.ignore` allowlists.
 - **Redacted SARIF 2.1.0 Output:** Emits valid SARIF 2.1.0 for GitHub Code Scanning while masking all sensitive tokens (`[SSN_REDACTED]`, `[CC_REDACTED]`, `[EIN_REDACTED]`, etc.) so raw PII never leaks into CI artifacts.
 - **Archive & Container Safety:** Flags corrupt containers, zip bombs, and path-traversal archive entries without crashing.
+
+## Why VergeDocs vs. Code-Only & SaaS Scanners
+
+| Capability | VergeDocs Compliance Gate | Code-Only Regex Scanners (`Gitleaks`) | Live-Verify / Docker Scanners (`TruffleHog`) | Cloud SaaS DLP (`Nightfall`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Legacy Binary Docs** (`.xer`, `.mpp`, `.msg`, `.pst`, `.pub`, `.mdb`, `.fire`) | **20+ native in-memory parsers** | Code/text regex only; noisy on binaries | Archive/image strings; misses binary schema | Cloud upload / API required |
+| **Zero-Egress Airgap Execution** | **100% offline stdlib** (`0` HTTP calls) | Local CLI; org GitHub Action needs license key | Live verification makes outbound API calls | Requires external SaaS API & tokens |
+| **CI Startup Overhead** | **< 1s** (`0` Docker pull, `0` pip) | Fast Go binary | Docker container pull + history scan latency | SaaS webhook / polling |
+| **SARIF & Log PII Safety** | **Mandatory `[TYPE_REDACTED]` masking** | Raw match tuning via `.gitleaksignore` | Raw/verified secret triage | External SaaS dashboard |
+| **Licensing & Seat Model** | **MIT Open Source** (unlimited org repos) | Commercial key required for GitHub orgs | AGPL-3.0 OSS / Enterprise tier | Per-seat annual SaaS contract |
+
+**Common CI/CD Keywords & Use Cases:** `pii scanner github action`, `hipaa compliance ci gate`, `irs 1099 tin scanner`, `sarif pii redaction`, `scan binary documents github actions`, `zero egress secret and pii gate`, `legacy office document dlp`.
 
 ---
 
