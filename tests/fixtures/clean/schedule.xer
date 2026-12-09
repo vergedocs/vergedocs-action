@@ -1,0 +1,11 @@
+ERMHDR	20.12	2026-01-15	Project	vergedocs	Demo	USD
+%T	PROJECT
+%F	proj_id	proj_short_name	plan_start_date	plan_end_date	last_recalc_date
+%R	100	CLEAN-PRJ	2026-01-01	2026-06-30	2026-01-15
+%T	PROJWBS
+%F	wbs_id	wbs_short_name	wbs_name	parent_wbs_id
+%R	10	ENG	Engineering Phase	
+%T	TASK
+%F	task_id	task_code	task_name	wbs_id	status_code	target_drtn_hr_cnt	early_start_date	early_end_date	total_float_hr_cnt
+%R	1001	A1010	Structural Review	10	TK_NotStart	40	2026-01-05	2026-01-09	0
+%E

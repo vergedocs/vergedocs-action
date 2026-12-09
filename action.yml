@@ -1,0 +1,72 @@
+name: "VergeDocs PII & Legacy Document Compliance Gate"
+author: "VergeDocs Engineering"
+description: "Zero-egress offline PII, HIPAA, and IRS 1099 compliance gate across 20+ legacy and office document formats with SARIF 2.1.0 output."
+
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  paths:
+    description: "Comma-separated files or directories to scan."
+    required: false
+    default: "."
+  profile:
+    description: "Compliance detection profile: strict, hipaa, tax_1099, or off."
+    required: false
+    default: "strict"
+  fail-on-findings:
+    description: "Fail the workflow step when findings are detected (true or false)."
+    required: false
+    default: "true"
+  sarif-output:
+    description: "File path for the generated SARIF 2.1.0 report."
+    required: false
+    default: "vergedocs-compliance.sarif"
+  max-files:
+    description: "Maximum number of supported documents to scan."
+    required: false
+    default: "500"
+  exclude-paths:
+    description: "Comma-separated directory names or relative prefixes to exclude."
+    required: false
+    default: ".git,.venv,node_modules"
+
+outputs:
+  findings-count:
+    description: "Total compliance and archive-safety findings detected."
+    value: ${{ steps.scan.outputs.findings-count }}
+  files-scanned:
+    description: "Total documents scanned."
+    value: ${{ steps.scan.outputs.files-scanned }}
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report."
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run VergeDocs offline compliance scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_MAX_FILES: ${{ inputs.max-files }}
+        INPUT_EXCLUDE_PATHS: ${{ inputs.exclude-paths }}
+      run: |
+        set -euo pipefail
+        PY_BIN="$(command -v python3 || command -v python)"
+        if [ -z "$PY_BIN" ]; then
+          echo "::error::Python 3.10+ is required to run VergeDocs Compliance Gate."
+          exit 1
+        fi
+        "$PY_BIN" "${{ github.action_path }}/src/scanner.py" \
+          --paths "$INPUT_PATHS" \
+          --profile "$INPUT_PROFILE" \
+          --fail-on-findings "$INPUT_FAIL_ON_FINDINGS" \
+          --sarif-output "$INPUT_SARIF_OUTPUT" \
+          --max-files "$INPUT_MAX_FILES" \
+          --exclude-paths "$INPUT_EXCLUDE_PATHS"
